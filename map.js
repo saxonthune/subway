@@ -40,7 +40,19 @@ let updateSelectedStationDisplay = (stationId) => {
 	}
 	
 	let station = stations[stationId];
-	document.getElementById('stationName').innerHTML = station.name;
+	
+	// Find which line this station belongs to
+	let stationLine = null;
+	for (let lineId of Object.keys(lines)) {
+		if (lines[lineId].stations.includes(stationId)) {
+			stationLine = lineId;
+			break; // Get the first line found
+		}
+	}
+	
+	// Display station name and line
+	let lineText = stationLine ? ' (' + stationLine + ')' : '';
+	document.getElementById('stationName').innerHTML = station.name + lineText;
 }
 
 let computeStationPositions = (originStationId, travelTimes) => {
