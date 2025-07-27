@@ -1,3 +1,11 @@
 google_transit/
 wnyc-transit-time/json/
 secrets.json
+
+# Node
+node_modules/
+
+routing_graph.js
+routing_graph.json
+subway.js
+subway.json

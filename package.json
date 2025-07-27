@@ -1,0 +1,25 @@
+{
+  "name": "subway",
+  "version": "1.0.0",
+  "description": "NYC Subway Travel Time Map",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nate-parrott/subway.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/nate-parrott/subway/issues"
+  },
+  "homepage": "https://github.com/nate-parrott/subway#readme",
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}
