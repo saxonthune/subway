@@ -32,6 +32,17 @@ window.travelTimes = null;
 
 let defaultStop = '127'; // times sq
 
+// Function to update the selected station display
+let updateSelectedStationDisplay = (stationId) => {
+	if (!stationId) {
+		document.getElementById('stationName').innerHTML = '';
+		return;
+	}
+	
+	let station = stations[stationId];
+	document.getElementById('stationName').innerHTML = station.name;
+}
+
 let computeStationPositions = (originStationId, travelTimes) => {
 	let originLat = stations[originStationId || defaultStop].lat;
 	let originLon = stations[originStationId || defaultStop].lon;
@@ -140,10 +151,12 @@ let setSchedule = (schedule) => {
 }
 let setHomeStationId = (homeStationId) => {
 	window.homeStationId = homeStationId;
+	updateSelectedStationDisplay(homeStationId);
 	updateMap(window.homeStationId, window.schedule);
 }
 
 updateMap(null, null);
+updateSelectedStationDisplay(null);
 // preload 8am:
 getSchedule(window.schedule, (data) => {});
 

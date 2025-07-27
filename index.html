@@ -3,7 +3,21 @@
 <head>
 	<meta charset='utf-8'/>
 	<title>NYC Subway Travel Time Map</title>
-	<meta property="og:title" content="NYC Subway Travel Time Map" />
+	<meta property="og:title" content="NYC Subway		<div id='explanation'>
+			<h1>NYC Travel Time Map</h1>
+			<p>On this map, each stop's distance from your chosen stop is based on the time it'll take to travel there.</p>
+			<div id='selectedStation'>
+				<h6>Selected Station:</h6>
+				<div id='stationName'></div>
+			</div>
+			<div id='timePicker'>
+				<h6>Travel time:</h6>
+				<ul>
+					<li class='selected' data-schedule='weekday_8am'>Weekday rush hour</li>
+					<li data-schedule='weekday_3am'>Weekday late night</li>
+					<li data-schedule='sunday_afternoon'>Weekend afternoon</li>
+				</ul>
+			</div>e Map" />
 	<meta property="og:type" content="website" />
 	<meta property="og:url" content="http://subway.nateparrott.com" />
 	<meta property="og:image" content="http://subway.nateparrott.com/og.png" />
@@ -94,6 +108,35 @@
 			font-weight: bold;
 			margin-bottom: 0;
 		}
+		#selectedStation h6 {
+			text-transform: uppercase;
+			font-weight: bold;
+			margin-bottom: 0;
+			margin-top: 15px;
+		}
+		#stationName {
+			font-weight: bold;
+			margin-bottom: 5px;
+		}
+		#stationListContainer {
+			position: fixed;
+			top: 2vh;
+			right: 2vh;
+			width: 20vw;
+			background-color: #36363f;
+			color: white;
+			padding: 10px;
+			line-height: 1.4;
+			border-radius: 4px;
+		}
+		#stationListContainer h6 {
+			text-transform: uppercase;
+			font-weight: bold;
+			margin-top: 0;
+			margin-bottom: 5px;
+			border-bottom: 1px solid white;
+			padding-bottom: 5px;
+		}
 		#timePicker ul {
 			padding: 0;
 			margin-top: 0;
@@ -121,6 +164,13 @@
 				max-height: 20vh;
 				overflow-y: auto;
 				-webkit-overflow-scrolling: touch;
+			}
+			#stationListContainer {
+				width: auto;
+				left: 2vh;
+				top: auto;
+				bottom: 25vh;
+				max-height: 15vh;
 			}
 		}
   </style>
@@ -154,5 +204,9 @@
 			</p>
 		</div>
 	</div>
+    <div id='stationListContainer'>
+        <h6>Selected Station:</h6>
+        <div id='stationName'></div>
+    </div>
 </body>
 </html>
