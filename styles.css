@@ -117,6 +117,58 @@ a:link, a:visited {
 #addToListBtn:hover {
 	background-color: #4b45a0;
 }
+#savedStationsContainer {
+	position: fixed;
+	top: 2vh;
+	right: 2vh;
+	width: 20vw;
+	background-color: #36363f;
+	color: white;
+	padding: 10px;
+	line-height: 1.4;
+	border-radius: 4px;
+	margin-top: 220px;
+}
+#savedStationsContainer h6 {
+	text-transform: uppercase;
+	font-weight: bold;
+	margin-top: 0;
+	margin-bottom: 5px;
+	border-bottom: 1px solid white;
+	padding-bottom: 5px;
+}
+#clearListBtn {
+	background-color: #af544c;
+	color: white;
+	border: none;
+	padding: 5px 10px;
+	margin-top: 10px;
+	border-radius: 3px;
+	cursor: pointer;
+	font-size: 12px;
+}
+#clearListBtn:hover {
+	background-color: #a0454b;
+}
+.saved-station-item {
+	background-color: #4a4a56;
+	padding: 5px 8px;
+	margin: 3px 0;
+	border-radius: 3px;
+	font-size: 12px;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+}
+.remove-station-btn {
+	background-color: #af544c;
+	color: white;
+	border: none;
+	padding: 2px 6px;
+	border-radius: 2px;
+	cursor: pointer;
+	font-size: 10px;
+}
 #timePicker ul {
 	padding: 0;
 	margin-top: 0;
@@ -151,5 +203,15 @@ a:link, a:visited {
 		top: auto;
 		bottom: 25vh;
 		max-height: 15vh;
+	}
+	#savedStationsContainer {
+		width: auto;
+		left: 2vh;
+		top: auto;
+		bottom: 45vh;
+		max-height: 15vh;
+		margin-top: 0;
+		overflow-y: auto;
+		-webkit-overflow-scrolling: touch;
 	}
 }

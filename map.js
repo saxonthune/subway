@@ -148,14 +148,99 @@ let updateMap = (homeStationId, schedule) => {
 		computeTravelTimes(homeStationId, schedule, (times) => {
 			window.travelTimes = times;
 			setStationPositions(computeStationPositions(homeStationId, times));
+			updateSavedStationsList(); // Update the saved stations list with new travel times
 		})
 	} else {
 		setStationPositions(computeStationPositions(null, null));
+		updateSavedStationsList(); // Update the saved stations list (will show no travel times)
 	}
 }
 
 window.homeStationId = null;
 window.schedule = 'weekday_8am';
+window.savedStations = []; // Array to store saved stations
+
+// Function to add current station to the saved list
+window.addStationToList = () => {
+	if (!window.homeStationId) {
+		return;
+	}
+	
+	// Check if station is already in the list
+	if (window.savedStations.find(saved => saved.id === window.homeStationId)) {
+		return;
+	}
+	
+	// Add station to the list
+	let station = stations[window.homeStationId];
+	let stationLine = null;
+	for (let lineId of Object.keys(lines)) {
+		if (lines[lineId].stations.includes(window.homeStationId)) {
+			stationLine = lineId;
+			break;
+		}
+	}
+	
+	window.savedStations.push({
+		id: window.homeStationId,
+		name: station.name,
+		line: stationLine
+	});
+	
+	updateSavedStationsList();
+}
+
+// Function to remove a station from the saved list
+window.removeStationFromList = (stationId) => {
+	window.savedStations = window.savedStations.filter(saved => saved.id !== stationId);
+	updateSavedStationsList();
+}
+
+// Function to clear all saved stations
+window.clearStationList = () => {
+	if (window.savedStations.length === 0) {
+		return;
+	}
+	
+	if (confirm('Are you sure you want to clear all saved stations?')) {
+		window.savedStations = [];
+		updateSavedStationsList();
+	}
+}
+
+// Function to update the saved stations list display
+let updateSavedStationsList = () => {
+	let container = document.getElementById('savedStationsList');
+	
+	if (window.savedStations.length === 0) {
+		container.innerHTML = '<div style="opacity: 0.5; font-size: 12px;">No stations saved</div>';
+		document.getElementById('clearListBtn').style.display = 'none';
+		return;
+	}
+	
+	document.getElementById('clearListBtn').style.display = 'block';
+	
+	let html = '';
+	window.savedStations.forEach(saved => {
+		let lineText = saved.line ? ' (' + saved.line + ')' : '';
+		let travelTimeText = '';
+		
+		// Calculate travel time if we have a selected station and travel times are available
+		if (window.homeStationId && window.travelTimes && window.travelTimes[saved.id]) {
+			let minutes = Math.round(window.travelTimes[saved.id] / 60);
+			travelTimeText = `<span style="color: #9fa8da; font-weight: bold; font-size: 14px; margin-right: 8px;">${minutes}m</span>`;
+		}
+		
+		html += `
+			<div class="saved-station-item">
+				<span style="flex-grow: 1;">${travelTimeText}${saved.name}${lineText}</span>
+				<button class="remove-station-btn" onclick="removeStationFromList('${saved.id}')">×</button>
+			</div>
+		`;
+	});
+	
+	container.innerHTML = html;
+}
 
 let setSchedule = (schedule) => {
 	window.schedule = schedule;
@@ -169,6 +254,7 @@ let setHomeStationId = (homeStationId) => {
 
 updateMap(null, null);
 updateSelectedStationDisplay(null);
+updateSavedStationsList(); // Initialize the saved stations list
 // preload 8am:
 getSchedule(window.schedule, (data) => {});
 
