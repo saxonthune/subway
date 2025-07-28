@@ -12,6 +12,10 @@ If you'd like to set this up yourself, you'll need to unzip the `google_transit.
  These are required by `virtual_rider.js`, which implements Djiksta-like algorithm for simulating a rider's journey
  from a starting stop throughout the system. `virtual_rider.js` is invoked by `map.js` whenever a stop is clicked,
  and the results are used to shift the distance of each stop away from the clicked stop.
+1. Place gtfs files in `./google-transit/` (you can unzip the provided `google_transit.zip`, or find it from this [MTA page](https://www.mta.info/developers).)
+1. `python3 generate_routes_json.py`
+1. `python3 gtfs_json.py`
+
 
 ## Adapting to another city
 

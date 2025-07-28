@@ -24,16 +24,24 @@ for stop in csv.DictReader(open('google_transit/stops.txt')):
             'lon': float(stop['stop_lon'])
         }
 
+print("Found {} stations".format(len(stations_by_id)))
+
 routes_by_id = {}
 for route in csv.DictReader(open('google_transit/routes.txt')):
     routes_by_id[route['route_id']] = route
 
-weekday_service_ids = set(['A20171105WKD', 'B20171105WKD'])
+print("Found {} routes".format(len(routes_by_id)))
+
+# This has to be changed to match your particular GTFS data in trips.txt
+#weekday_service_ids = set(['A20171105WKD', 'B20171105WKD']) # e.g., 2017 MTA
+weekday_service_ids = set(['Weekday'])
 trips_by_id = {}
 
 for trip in csv.DictReader(open('google_transit/trips.txt')):
     if trip['service_id'] in weekday_service_ids:
         trips_by_id[trip['trip_id']] = trip
+
+print("Found {} trips".format(len(trips_by_id)))
 
 stop_times_by_line_and_station = defaultdict(list)
 
@@ -122,7 +130,8 @@ for (line, station_id), times in stop_times_by_line_and_station.items():
     all_arrival_freqs.append(freq)
 #     print("{} ({}): every {} seconds".format(stop_name, line, compute_frequency(times)))
 
-print(sorted(all_arrival_freqs))
+#print(sorted(all_arrival_freqs))
+print("Total arrival frequencies: {}".format(len(all_arrival_freqs)))
 
 # find only the stations that fall on lines:
 stations_on_lines = set()

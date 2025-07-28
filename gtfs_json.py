@@ -28,9 +28,12 @@ def gtfs_json(gtfs_path, service_group, min_time=0, max_time=48*HOURS):
     stop_times = read_csv('stop_times')
     
     service_groups = {
-        'saturday': ['A20171105SAT', 'B20171105SAT'],
-        'sunday': ['A20171105SUN', 'B20171105SUN'],
-        'weekdays': ['A20171105WKD', 'B20171105WKD']
+        #'saturday': ['A20171105SAT', 'B20171105SAT'],
+        #'sunday': ['A20171105SUN', 'B20171105SUN'],
+        #'weekdays': ['A20171105WKD', 'B20171105WKD']
+        'saturday': ['Saturday'],
+        'sunday': ['Sunday'],
+        'weekdays': ['Weekday']
     }
     service_ids = service_groups[service_group]
     
