@@ -184,6 +184,20 @@ a:link, a:visited {
 #timePicker li:hover {
 	text-decoration: underline;
 }
+#toggleDistanceBtn {
+	background-color: #544caf;
+	color: white;
+	border: none;
+	padding: 8px 12px;
+	margin: 10px 0;
+	border-radius: 3px;
+	cursor: pointer;
+	font-size: 12px;
+	width: 100%;
+}
+#toggleDistanceBtn:hover {
+	background-color: #4b45a0;
+}
 @media screen and (max-width: 500px) {
 	.stop {
 		stroke-width: 22px;

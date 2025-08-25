@@ -29,7 +29,8 @@
 		</div>
 		<div id='explanation'>
 			<h1>NYC Travel Time Map</h1>
-			<p>On this map, each stop‘s distance from your chosen stop is based on the time it‘ll take to travel there.</p>
+			<p>On this map, each stop's distance from your chosen stop is based on the time it'll take to travel there.</p>
+			<p class='fine-print'>Click a station to center the map. Ctrl+click to add stations to your saved list.</p>
 			<div id='timePicker'>
 				<h6>Travel time:</h6>
 				<ul>
@@ -38,9 +39,10 @@
 					<li data-schedule='sunday_afternoon'>Weekend afternoon</li>
 				</ul>
 			</div>
-			<p class='fine-print'>Travel time predictions are based on the MTA‘s published schedule, assuming an 8 AM weekday departure. They may be a little optimistic these days.</p>
+			<input id='toggleDistanceChk' type="checkbox" onclick='toggleDistanceMode()'>Spatial Distance</input>
+			<p class='fine-print'>Travel time predictions are based on the MTA's published schedule, assuming an 8 AM weekday departure. They may be a little optimistic these days.</p>
 			<p id='attribution'>
-				by <a href='http://twitter.com/nateparrott'>Nate Parrott</a> | <a href='https://github.com/nate-parrott/subway'>github</a> | <a href='/howitworks.html'>how it works</a>
+				<a href="https://github.com/saxonthune/subway">Source Code</a> | Originally by <a href='http://twitter.com/nateparrott'>Nate Parrott</a>
 			</p>
 		</div>
 	</div>

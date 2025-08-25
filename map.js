@@ -32,7 +32,6 @@ window.travelTimes = null;
 
 let defaultStop = '127'; // times sq
 
-// Function to update the selected station display
 let updateSelectedStationDisplay = (stationId) => {
 	if (!stationId) {
 		document.getElementById('stationName').innerHTML = '';
@@ -41,7 +40,6 @@ let updateSelectedStationDisplay = (stationId) => {
 	
 	let station = stations[stationId];
 	
-	// Find which line this station belongs to
 	let stationLine = null;
 	for (let lineId of Object.keys(lines)) {
 		if (lines[lineId].stations.includes(stationId)) {
@@ -50,7 +48,6 @@ let updateSelectedStationDisplay = (stationId) => {
 		}
 	}
 	
-	// Display station name and line
 	let lineText = stationLine ? ' (' + stationLine + ')' : '';
 	document.getElementById('stationName').innerHTML = station.name + lineText;
 }
@@ -58,20 +55,25 @@ let updateSelectedStationDisplay = (stationId) => {
 let computeStationPositions = (originStationId, travelTimes) => {
 	let originLat = stations[originStationId || defaultStop].lat;
 	let originLon = stations[originStationId || defaultStop].lon;
-				
+
 	let positions = {};
 	for (let stationId of Object.keys(stations)) {
 		let {lat, lon} = stations[stationId];
-		
+
 		let deltaY = lat - originLat;
 		let deltaX = (lon - originLon) * 0.767;
 		let angle = Math.atan2(deltaY, deltaX) + 30 / 180 * Math.PI;
 		let origDist = Math.sqrt(Math.pow(deltaX, 2) + Math.pow(deltaY, 2));
-		
-		let dist = travelTimes ? (travelTimes[stationId]) / maxTravelTime : origDist * 5;
+
+		let dist;
+		if (window.useSpatialDistance || !travelTimes) {
+			dist = origDist * 5;
+		} else {
+			dist = (travelTimes[stationId]) / maxTravelTime;
+		}
 		positions[stationId] = {x: Math.cos(angle) * dist, y: Math.sin(angle) * dist};
 	}
-	
+
 	return positions;
 }
 
@@ -83,8 +85,13 @@ document.body.appendChild(tooltip);
 let shouldHideTooltip = true;
 let addClickHandlers = (selection) => {
 	selection.on('click', (d) => {
-		setHomeStationId(d);
-  }).on('mouseenter', (d) => {
+		if (d3.event.ctrlKey || d3.event.metaKey) {
+			window.homeStationId = d; // keep selection for travel time
+			addStationToList();
+		} else {
+			setHomeStationId(d);
+		}
+	  }).on('mouseenter', (d) => {
 		shouldHideTooltip = false;
   	tooltip.style.top = (d3.event.pageY + 10) + 'px';
 		tooltip.style.left = (d3.event.pageX + 10) + 'px';
@@ -148,30 +155,27 @@ let updateMap = (homeStationId, schedule) => {
 		computeTravelTimes(homeStationId, schedule, (times) => {
 			window.travelTimes = times;
 			setStationPositions(computeStationPositions(homeStationId, times));
-			updateSavedStationsList(); // Update the saved stations list with new travel times
+			updateSavedStationsList();
 		})
 	} else {
 		setStationPositions(computeStationPositions(null, null));
-		updateSavedStationsList(); // Update the saved stations list (will show no travel times)
+		updateSavedStationsList();
 	}
 }
 
 window.homeStationId = null;
 window.schedule = 'weekday_8am';
-window.savedStations = []; // Array to store saved stations
+window.savedStations = [];
 
-// Function to add current station to the saved list
 window.addStationToList = () => {
 	if (!window.homeStationId) {
 		return;
 	}
 	
-	// Check if station is already in the list
 	if (window.savedStations.find(saved => saved.id === window.homeStationId)) {
 		return;
 	}
 	
-	// Add station to the list
 	let station = stations[window.homeStationId];
 	let stationLine = null;
 	for (let lineId of Object.keys(lines)) {
@@ -190,13 +194,11 @@ window.addStationToList = () => {
 	updateSavedStationsList();
 }
 
-// Function to remove a station from the saved list
 window.removeStationFromList = (stationId) => {
 	window.savedStations = window.savedStations.filter(saved => saved.id !== stationId);
 	updateSavedStationsList();
 }
 
-// Function to clear all saved stations
 window.clearStationList = () => {
 	if (window.savedStations.length === 0) {
 		return;
@@ -208,7 +210,6 @@ window.clearStationList = () => {
 	}
 }
 
-// Function to update the saved stations list display
 let updateSavedStationsList = () => {
 	let container = document.getElementById('savedStationsList');
 	
@@ -249,6 +250,13 @@ let setSchedule = (schedule) => {
 let setHomeStationId = (homeStationId) => {
 	window.homeStationId = homeStationId;
 	updateSelectedStationDisplay(homeStationId);
+	updateMap(window.homeStationId, window.schedule);
+}
+
+window.toggleDistanceMode = () => {
+	window.useSpatialDistance = !window.useSpatialDistance;
+	
+	// Re-render the map with current settings
 	updateMap(window.homeStationId, window.schedule);
 }
 
