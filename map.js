@@ -33,8 +33,13 @@ window.travelTimes = null;
 let defaultStop = '127'; // times sq
 
 let updateSelectedStationDisplay = (stationId) => {
+    let stationNameElement = document.getElementById('stationName');
+    if (!stationNameElement) {
+        return;
+    }
+    
     if (!stationId) {
-        document.getElementById('stationName').innerHTML = '';
+        stationNameElement.innerHTML = '';
         return;
     }
     
@@ -44,12 +49,13 @@ let updateSelectedStationDisplay = (stationId) => {
     for (let lineId of Object.keys(lines)) {
         if (lines[lineId].stations.includes(stationId)) {
             stationLine = lineId;
-            break; // Get the first line found
+            break;
         }
     }
     
     let lineText = stationLine ? ' (' + stationLine + ')' : '';
-    document.getElementById('stationName').innerHTML = station.name + lineText;
+    let debugText = window.debugMode ? ' [' + stationId + ']' : '';
+    stationNameElement.innerHTML = station.name + lineText + debugText;
 }
 
 let computeStationPositions = (originStationId, travelTimes) => {
@@ -66,8 +72,8 @@ let computeStationPositions = (originStationId, travelTimes) => {
         let origDist = Math.sqrt(Math.pow(deltaX, 2) + Math.pow(deltaY, 2));
 
         let dist;
-        if (window.useSpatialDistance || !travelTimes) {
-            dist = origDist * 5;
+        if (window.useTravelTimeDistance || !travelTimes) {
+            dist = origDist * 9;
         } else {
             dist = (travelTimes[stationId]) / maxTravelTime;
         }
@@ -86,7 +92,7 @@ let shouldHideTooltip = true;
 let addClickHandlers = (selection) => {
     selection.on('click', (d) => {
         if (d3.event.ctrlKey || d3.event.metaKey) {
-            window.homeStationId = d; // keep selection for travel time
+            window.homeStationId = d;
             addStationToList();
         } else {
             setHomeStationId(d);
@@ -96,7 +102,21 @@ let addClickHandlers = (selection) => {
       tooltip.style.top = (d3.event.pageY + 10) + 'px';
         tooltip.style.left = (d3.event.pageX + 10) + 'px';
         tooltip.style.display = 'block';
-        let innerHTML = "<strong>" + stations[d].name + "</strong><br/>";
+        
+        let stationLine = null;
+        for (let lineId of Object.keys(lines)) {
+            if (lines[lineId].stations.includes(d)) {
+                stationLine = lineId;
+                break;
+            }
+        }
+        
+        let innerHTML = "<strong>" + stations[d].name + "</strong>";
+        if (stationLine) {
+            innerHTML += " <strong>(" + stationLine + ")</strong>";
+        }
+        innerHTML += "<br/>";
+        
         if (travelTimes) {
             let minutesAway = (travelTimes[d] / 60 | 0);
             innerHTML += minutesAway + ' minutes away';
@@ -136,6 +156,7 @@ let setStationPositions = (stationPositions) => {
   let merged = stopSelection.enter().append('circle').attr('class', 'stop').attr('r', '2').attr('fill', 'black').merge(stopSelection);
     merged.transition().attr('cx', xMap).attr('cy', yMap);
     addClickHandlers(merged);
+    updateStationColors();
     
     let homeSelection = container.selectAll('.home').data([1]);
     merged = homeSelection.enter().append('circle').attr('class', 'home').attr('r', '3').attr('fill', 'white').attr('stroke', 'black').attr('stroke-width', 2).merge(homeSelection);
@@ -147,8 +168,10 @@ let updateMap = (homeStationId, schedule) => {
     if (homeStationId) {
         hourCircleBlank.transition().attr('opacity', 0);
         hourCircle.transition().attr('opacity', 1);
-        document.getElementById('initial').style.display = 'none';
-        document.getElementById('explanation').style.display = 'block';
+        let initialElement = document.getElementById('initial');
+        let explanationElement = document.getElementById('explanation');
+        if (initialElement) initialElement.style.display = 'none';
+        if (explanationElement) explanationElement.style.display = 'block';
     }
     
     if (homeStationId && schedule) {
@@ -163,9 +186,32 @@ let updateMap = (homeStationId, schedule) => {
     }
 }
 
-window.homeStationId = null;
+window.homeStationId = defaultStop;
 window.schedule = 'weekday_8am';
-window.savedStations = [];
+
+//let defaultStationIds = ['626', 'D15', '631', '127', 'A28', 'A31', 'R20', '636', 'D20', '637', 'L08', 'A41', 'R31'];
+let defaultStationIds = ['631', '127', 'A28', 'R20', 'R31'];
+let defaultSavedStations = [];
+defaultStationIds.forEach(stationId => {
+    if (stations[stationId]) {
+        let stationLine = null;
+        for (let lineId of Object.keys(lines)) {
+            if (lines[lineId].stations.includes(stationId)) {
+                stationLine = lineId;
+                break;
+            }
+        }
+        defaultSavedStations.push({
+            id: stationId,
+            name: stations[stationId].name,
+            line: stationLine
+        });
+    }
+});
+
+window.savedStations = [...defaultSavedStations];
+window.useTravelTimeDistance = true;
+window.debugMode = false;
 
 window.addStationToList = () => {
     if (!window.homeStationId) {
@@ -192,11 +238,13 @@ window.addStationToList = () => {
     });
     
     updateSavedStationsList();
+    updateStationColors();
 }
 
 window.removeStationFromList = (stationId) => {
     window.savedStations = window.savedStations.filter(saved => saved.id !== stationId);
     updateSavedStationsList();
+    updateStationColors();
 }
 
 window.clearStationList = () => {
@@ -207,26 +255,40 @@ window.clearStationList = () => {
     if (confirm('Are you sure you want to clear all saved stations?')) {
         window.savedStations = [];
         updateSavedStationsList();
+        updateStationColors();
     }
 }
 
+let updateStationColors = () => {
+    container.selectAll('.stop').attr('fill', (d) => {
+        let isSaved = window.savedStations.find(saved => saved.id === d);
+        return isSaved ? 'gray' : 'black';
+    });
+}
+
 let updateSavedStationsList = () => {
-    let container = document.getElementById('savedStationsList');
+    let listContainer = document.getElementById('savedStationsList');
     
-    if (window.savedStations.length === 0) {
-        container.innerHTML = '<div style="opacity: 0.5; font-size: 12px;">No stations saved</div>';
-        document.getElementById('clearListBtn').style.display = 'none';
+    if (!listContainer) {
         return;
     }
     
-    document.getElementById('clearListBtn').style.display = 'block';
+    if (window.savedStations.length === 0) {
+        listContainer.innerHTML = '<div style="opacity: 0.5; font-size: 12px;">No stations saved</div>';
+        let clearBtn = document.getElementById('clearListBtn');
+        if (clearBtn) clearBtn.style.display = 'none';
+        return;
+    }
+    
+    let clearBtn = document.getElementById('clearListBtn');
+    if (clearBtn) clearBtn.style.display = 'block';
     
     let html = '';
     window.savedStations.forEach(saved => {
         let lineText = saved.line ? ' (' + saved.line + ')' : '';
+        let debugText = window.debugMode ? ' [' + saved.id + ']' : '';
         let travelTimeText = '';
         
-        // Calculate travel time if we have a selected station and travel times are available
         if (window.homeStationId && window.travelTimes && window.travelTimes[saved.id]) {
             let minutes = Math.round(window.travelTimes[saved.id] / 60);
             travelTimeText = `<span style="color: #9fa8da; font-weight: bold; font-size: 14px; margin-right: 8px;">${minutes}m</span>`;
@@ -234,13 +296,13 @@ let updateSavedStationsList = () => {
         
         html += `
             <div class="saved-station-item">
-                <span style="flex-grow: 1;">${travelTimeText}${saved.name}${lineText}</span>
+                <span style="flex-grow: 1;">${travelTimeText}${saved.name}${lineText}${debugText}</span>
                 <button class="remove-station-btn" onclick="removeStationFromList('${saved.id}')">×</button>
             </div>
         `;
     });
     
-    container.innerHTML = html;
+    listContainer.innerHTML = html;
 }
 
 let setSchedule = (schedule) => {
@@ -254,23 +316,28 @@ let setHomeStationId = (homeStationId) => {
 }
 
 window.toggleDistanceMode = () => {
-    window.useSpatialDistance = !window.useSpatialDistance;
-    
-    // Re-render the map with current settings
-    updateMap(window.homeStationId, window.schedule);
+    window.useTravelTimeDistance = !window.useTravelTimeDistance;
+    if (window.homeStationId) {
+        updateMap(window.homeStationId, window.schedule);
+    } else {
+        setStationPositions(computeStationPositions(null, null));
+    }
 }
 
-updateMap(null, null);
-updateSelectedStationDisplay(null);
-updateSavedStationsList(); // Initialize the saved stations list
-// preload 8am:
-getSchedule(window.schedule, (data) => {});
+window.toggleDebugMode = () => {
+    window.debugMode = !window.debugMode;
+    updateSelectedStationDisplay(window.homeStationId);
+    updateSavedStationsList();
+}
 
-$(() => {
-    $('#timePicker li').click((e) => {
-        let schedule = e.target.getAttribute('data-schedule');
-        $('#timePicker li').removeClass('selected');
-        $(e.target).addClass('selected');
-        setSchedule(schedule);
-    })
-})
+document.addEventListener('DOMContentLoaded', () => {
+    updateMap(defaultStop, window.schedule);
+    document.getElementById('toggleDistanceChk').checked = false;
+    document.getElementById('debugChk').checked = false;
+    window.debugMode = false;
+    updateSelectedStationDisplay(defaultStop);
+    updateSavedStationsList();
+    document.getElementById('initial').style.display = 'none';
+    document.getElementById('explanation').style.display = 'block';
+});
+getSchedule(window.schedule, (data) => {});
