@@ -1,4 +1,8 @@
 
+import * as d3 from 'd3';
+import subway from './subway.json';
+import { gtfs_transfers } from './transfers.js';
+
 let atStopState = (id) => "at_stop:" + id;
 let onTripState = (id) => "on_trip:" + id;
 
@@ -72,17 +76,26 @@ let getSchedule = (name, callback) => {
     if (scheduleCache[name]) {
         callback(scheduleCache[name]);
     } else {
-        d3.json('/schedules/' + name + '.json', (schedule) => {
-            scheduleCache[name] = schedule;
-            callback(schedule);
-        })
+        // Updated for D3 v7 syntax - using Vite's base URL
+        d3.json(import.meta.env.BASE_URL + 'schedules/' + name + '.json')
+            .then(schedule => {
+                scheduleCache[name] = schedule;
+                callback(schedule);
+            })
+            .catch(error => {
+                console.error('Error loading schedule:', error);
+            });
     }
 }
+
 let computeTravelTimes = (startStationId, scheduleName, callback) => {
     getSchedule(scheduleName, (schedule) => {
         callback(_computeTravelTimes(startStationId, Object.keys(subway.stations), gtfs_transfers, schedule.events, schedule.start_time));
     });
 };
+
+// Export functions for use in other modules
+export { getSchedule, computeTravelTimes };
 
 // let HOURS = 60 * 60;
 // console.log(computeTravelTimes('127', Object.keys(subway.stations), 8*HOURS, gtfs_json, 'weekdays'));

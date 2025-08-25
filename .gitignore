@@ -9,3 +9,6 @@ routing_graph.js
 routing_graph.json
 subway.js
 subway.json
+
+# vite build
+dist/

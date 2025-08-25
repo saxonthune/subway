@@ -3,26 +3,9 @@
 <head>
     <meta charset='utf-8'/>
     <title>NYC Subway Travel Time Map</title>
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="http://subway.nateparrott.com" />
-    <meta property="og:image" content="http://subway.nateparrott.com/og.png" />
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:site" content="@nateparrott">
-    <meta name="twitter:creator" content="@nateparrott">
-    <meta name="twitter:title" content="NYC Subway Travel Time Map">
-    <meta name="twitter:image" content="http://subway.nateparrott.com/og.png">
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <script src="http://d3js.org/d3.v4.min.js"></script>
-  <link rel="stylesheet" href="styles.css">
-  <script src="subway.js"></script>
-    <script src="https://code.jquery.com/jquery-3.2.1.min.js"></script>
-  <script src="schedules/transfers.js"></script>
-  <script src="https://unpkg.com/js-heap@0.3.1/heap.js"></script>
-  <script src="virtual_rider.js"></script>
-    
 </head>
 <body>
-  <script src='map.js'></script>
     <div id='info'>
         <div id='initial'>
             <h1>Click a Stop</h1>
@@ -54,5 +37,8 @@
         <div id='savedStationsList'></div>
         <button id='clearListBtn' onclick='clearStationList()'>Clear All</button>
     </div>
+    
+    <!-- Vite entry point -->
+    <script type="module" src="/src/main.js"></script>
 </body>
 </html>

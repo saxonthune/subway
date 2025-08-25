@@ -4,8 +4,10 @@
   "description": "NYC Subway Travel Time Map",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node server.js"
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "start": "node server.js"
   },
   "repository": {
     "type": "git",
@@ -20,6 +22,13 @@
   },
   "homepage": "https://github.com/nate-parrott/subway#readme",
   "dependencies": {
-    "express": "^5.1.0"
+    "d3": "^7.9.0",
+    "express": "^5.1.0",
+    "jquery": "^3.7.1",
+    "js-heap": "^0.3.1",
+    "terser": "^5.43.1"
+  },
+  "devDependencies": {
+    "vite": "^7.1.3"
   }
 }

@@ -1,13 +1,17 @@
+import * as d3 from 'd3';
+import subway from './subway.json';
+import { computeTravelTimes, getSchedule } from './virtual_rider.js';
+
 let width = 500;
 let height = 500;
 
 let svg = d3.select("body").append("svg").attr("viewBox", '0 0 ' + width + ' ' + height);
 let container = svg.append('g');
 
-let zoomed = () => {
-  container.attr("transform", d3.event.transform);
-    container.selectAll('.stop').attr('r', (2.0 / d3.event.transform.k));
-    container.selectAll('.home').attr('r', (3.0 / d3.event.transform.k));
+let zoomed = (event) => {
+  container.attr("transform", event.transform);
+    container.selectAll('.stop').attr('r', (2.0 / event.transform.k));
+    container.selectAll('.home').attr('r', (3.0 / event.transform.k));
 }
 let zoom = d3.zoom()
 .scaleExtent([0.7, 5])
@@ -23,8 +27,8 @@ let createHourCircle= (href) => {
     return container.append("image").attr("xlink:href", href).attr("x", (width - hourLineSvgSize) / 2).attr("y", (height - hourLineSvgSize) / 2).attr("width", hourLineSvgSize).attr("height", hourLineSvgSize);
 }
 
-let hourCircleBlank = createHourCircle('OneHourWithoutLabel.svg');
-let hourCircle = createHourCircle('OneHour.svg').attr('opacity', 0);
+let hourCircleBlank = createHourCircle(import.meta.env.BASE_URL + 'OneHourWithoutLabel.svg');
+let hourCircle = createHourCircle(import.meta.env.BASE_URL + 'OneHour.svg').attr('opacity', 0);
 
 let {stations, lines} = subway;
         
@@ -90,17 +94,17 @@ document.body.appendChild(tooltip);
 
 let shouldHideTooltip = true;
 let addClickHandlers = (selection) => {
-    selection.on('click', (d) => {
-        if (d3.event.ctrlKey || d3.event.metaKey) {
+    selection.on('click', (event, d) => {
+        if (event.ctrlKey || event.metaKey) {
             window.homeStationId = d;
             addStationToList();
         } else {
             setHomeStationId(d);
         }
-      }).on('mouseenter', (d) => {
+      }).on('mouseenter', (event, d) => {
         shouldHideTooltip = false;
-      tooltip.style.top = (d3.event.pageY + 10) + 'px';
-        tooltip.style.left = (d3.event.pageX + 10) + 'px';
+      tooltip.style.top = (event.pageY + 10) + 'px';
+        tooltip.style.left = (event.pageX + 10) + 'px';
         tooltip.style.display = 'block';
         
         let stationLine = null;
